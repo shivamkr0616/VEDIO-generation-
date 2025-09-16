@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Generator  | Create Videos from Text</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f9c74f;
+            --danger: #f94144;
+            --gray: #6c757d;
+            --border-radius: 12px;
+            --box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: var(--transition);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-size: 1.4rem;
+        }
+        
+        .card-title i {
+            font-size: 1.6rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e9ecef;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: var(--transition);
+        }
+        
+        input[type="text"]:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .char-count {
+            text-align: right;
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-top: 5px;
+        }
+        
+        .char-count.warning {
+            color: var(--warning);
+        }
+        
+        .char-count.danger {
+            color: var(--danger);
+            font-weight: bold;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 28px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
+        }
+        
+        .btn:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-generate {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            margin-bottom: 15px;
+        }
+        
+        .btn-example {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 10px 15px;
+            width: auto;
+            font-size: 14px;
+        }
+        
+        .btn-example:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .progress-container {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, var(--success), var(--accent));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        
+        .status-text {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 15px;
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            margin: 0 auto;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            background: #000;
+        }
+        
+        video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .video-placeholder {
+            width: 100%;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: var(--border-radius);
+        }
+        
+        .video-placeholder i {
+            font-size: 4rem;
+            opacity: 0.7;
+        }
+        
+        .error-message {
+            background-color: #ffeaea;
+            color: var(--danger);
+            padding: 12px;
+            border-radius: var(--border-radius);
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .success-message {
+            background-color: #e6f7ee;
+            color: #28a745;
+            padding: 12px;
+            border-radius: var(--border-radius);
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .history-section {
+            margin-top: 30px;
+        }
+        
+        .history-item {
+            padding: 10px;
+            border-left: 4px solid var(--primary);
+            background-color: #f8f9fa;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .history-item:hover {
+            background-color: #e9ecef;
+        }
+        
+        .examples-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .example-card {
+            background: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            border-left: 4px solid var(--accent);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .example-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            background: white;
+        }
+        
+        .example-text {
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        .example-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .example-tag {
+            background: var(--primary);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .examples-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Animation for loading */
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+        
+        /* Fade in animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        .collapse-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px 0;
+        }
+        
+        .collapse-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        
+        .collapse-content.expanded {
+            max-height: 1000px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-film"></i> Tech Generator </h1>
+            <p class="subtitle">Transform your text into stunning videos with artificial intelligence</p>
+        </header>
+        
+        <div class="card fade-in">
+            <div class="card-title">
+                <i class="fas fa-pencil-alt"></i>
+                <span>Describe Your Video</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="prompt">Video Description</label>
+                <textarea id="prompt" placeholder="Describe the video you want to generate (e.g., 'A cat playing in the garden during sunset with butterflies flying around')" maxlength="500"></textarea>
+                <div class="char-count"><span id="charCount">0</span>/500 characters</div>
+            </div>
+            
+            <div class="options-grid">
+                <div class="form-group">
+                    <label for="size">Video Size</label>
+                    <select id="size">
+                        <option value="720x1280">720x1280 (HD Portrait)</option>
+                        <option value="1280x720" selected>1280x720 (HD Landscape)</option>
+                        <option value="1920x1080">1920x1080 (Full HD)</option>
+                        <option value="640x360">640x360 (Low Res)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="duration">Video Duration</label>
+                    <select id="duration">
+                        <option value="5">5 seconds</option>
+                        <option value="10" selected>10 seconds</option>
+                        <option value="15">15 seconds</option>
+                        <option value="30">30 seconds</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="style">Video Style</label>
+                    <select id="style">
+                        <option value="realistic">Realistic</option>
+                        <option value="animated">Animated</option>
+                        <option value="artistic">Artistic</option>
+                        <option value="cinematic">Cinematic</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button class="btn btn-generate" onclick="generateVideo()">
+                <i class="fas fa-magic"></i> Generate Video
+            </button>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            
+            <div class="status-text" id="statusText">Ready to generate your video</div>
+            
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+        </div>
+        
+        <div class="card fade-in">
+            <div class="collapse-header" onclick="toggleExamples()">
+                <div class="card-title">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>Need Inspiration? Try These Examples</span>
+                </div>
+                <i class="fas fa-chevron-down" id="examplesChevron"></i>
+            </div>
+            
+            <div class="collapse-content" id="examplesContent">
+                <p>Click on any example to use it as your prompt:</p>
+                
+                <div class="examples-container">
+                    <div class="example-card" onclick="useExample(this)">
+                        <div class="example-text">A serene lake at sunrise with mist rising from the water and mountains in the background, cinematic style</div>
+                        <div class="example-tags">
+                            <span class="example-tag">Nature</span>
+                            <span class="example-tag">Cinematic</span>
+                        </div>
+                    </div>
+                    
+                    <div class="example-card" onclick="useExample(this)">
+                        <div class="example-text">A futuristic cityscape with flying cars and neon lights, cyberpunk style, animated</div>
+                        <div class="example-tags">
+                            <span class="example-tag">Futuristic</span>
+                            <span class="example-tag">Animated</span>
+                        </div>
+                    </div>
+                    
+                    <div class="example-card" onclick="useExample(this)">
+                        <div class="example-text">A cute cartoon dog playing in a field of flowers, sunny day, vibrant colors</div>
+                        <div class="example-tags">
+                            <span class="example-tag">Cartoon</span>
+                            <span class="example-tag">Animals</span>
+                        </div>
+                    </div>
+                    
+                    <div class="example-card" onclick="useExample(this)">
+                        <div class="example-text">A time-lapse of stars moving across the night sky over a desert landscape, realistic</div>
+                        <div class="example-tags">
+                            <span class="example-tag">Space</span>
+                            <span class="example-tag">Time-lapse</span>
+                        </div>
+                    </div>
+                    
+                    <div class="example-card" onclick="useExample(this)">
+                        <div class="example-text">An abstract liquid art with vibrant colors swirling in 4K, artistic style</div>
+                        <div class="example-tags">
+                            <span class="example-tag">Abstract</span>
+                            <span class="example-tag">Artistic</span>
+                        </div>
+                    </div>
+                    
+                    <div class="example-card" onclick="useExample(this)">
+                        <div class="example-text">A bustling medieval market street with people in period clothing, realistic historical scene</div>
+                        <div class="example-tags">
+                            <span class="example-tag">Historical</span>
+                            <span class="example-tag">Realistic</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn btn-example" onclick="randomExample()">
+                        <i class="fas fa-random"></i> Random Example
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card fade-in" id="videoSection">
+            <div class="card-title">
+                <i class="fas fa-video"></i>
+                <span>Generated Video</span>
+            </div>
+            
+            <div class="video-container" id="videoContainer">
+                <div class="video-placeholder" id="videoPlaceholder">
+                    <i class="fas fa-film"></i>
+                </div>
+                <video id="videoPlayer" controls style="display: none;">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn" onclick="downloadVideo()" id="downloadBtn" style="display: none;">
+                    <i class="fas fa-download"></i> Download Video
+                </button>
+                <button class="btn" onclick="shareVideo()" id="shareBtn" style="display: none;">
+                    <i class="fas fa-share-alt"></i> Share
+                </button>
+            </div>
+        </div>
+        
+        <div class="card fade-in history-section">
+            <div class="card-title">
+                <i class="fas fa-history"></i>
+                <span>Recent Generations</span>
+            </div>
+            <div id="historyList">
+                <p style="text-align: center; color: var(--gray);">Your generation history will appear here</p>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Tech Generator  &copy; 2023 | POWERED BY TECH SHIVAM </p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM elements
+        const promptInput = document.getElementById('prompt');
+        const charCount = document.getElementById('charCount');
+        const progressBar = document.getElementById('progressBar');
+        const statusText = document.getElementById('statusText');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const videoSection = document.getElementById('videoSection');
+        const videoPlayer = document.getElementById('videoPlayer');
+        const videoPlaceholder = document.getElementById('videoPlaceholder');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const historyList = document.getElementById('historyList');
+        const examplesContent = document.getElementById('examplesContent');
+        const examplesChevron = document.getElementById('examplesChevron');
+        
+        // Example prompts data
+        const examplePrompts = [
+            {
+                text: "A serene lake at sunrise with mist rising from the water and mountains in the background, cinematic style",
+                tags: ["Nature", "Cinematic"]
+            },
+            {
+                text: "A futuristic cityscape with flying cars and neon lights, cyberpunk style, animated",
+                tags: ["Futuristic", "Animated"]
+            },
+            {
+                text: "A cute cartoon dog playing in a field of flowers, sunny day, vibrant colors",
+                tags: ["Cartoon", "Animals"]
+            },
+            {
+                text: "A time-lapse of stars moving across the night sky over a desert landscape, realistic",
+                tags: ["Space", "Time-lapse"]
+            },
+            {
+                text: "An abstract liquid art with vibrant colors swirling in 4K, artistic style",
+                tags: ["Abstract", "Artistic"]
+            },
+            {
+                text: "A bustling medieval market street with people in period clothing, realistic historical scene",
+                tags: ["Historical", "Realistic"]
+            }
+        ];
+        
+        // Toggle examples section
+        function toggleExamples() {
+            examplesContent.classList.toggle('expanded');
+            examplesChevron.classList.toggle('fa-chevron-down');
+            examplesChevron.classList.toggle('fa-chevron-up');
+        }
+        
+        // Use an example prompt
+        function useExample(cardElement) {
+            const exampleText = cardElement.querySelector('.example-text').textContent;
+            promptInput.value = exampleText;
+            promptInput.dispatchEvent(new Event('input'));
+            
+            // Close examples section after selection
+            examplesContent.classList.remove('expanded');
+            examplesChevron.classList.add('fa-chevron-down');
+            examplesChevron.classList.remove('fa-chevron-up');
+            
+            // Scroll to prompt input
+            promptInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            promptInput.focus();
+        }
+        
+        // Select a random example
+        function randomExample() {
+            const randomIndex = Math.floor(Math.random() * examplePrompts.length);
+            promptInput.value = examplePrompts[randomIndex].text;
+            promptInput.dispatchEvent(new Event('input'));
+            
+            // Scroll to prompt input
+            promptInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            promptInput.focus();
+        }
+        
+        // Character count for prompt
+        promptInput.addEventListener('input', function() {
+            const count = this.value.length;
+            charCount.textContent = count;
+            
+            // Update color based on character count
+            if (count > 450) {
+                charCount.classList.add('danger');
+                charCount.classList.remove('warning');
+            } else if (count > 400) {
+                charCount.classList.add('warning');
+                charCount.classList.remove('danger');
+            } else {
+                charCount.classList.remove('warning', 'danger');
+            }
+        });
+        
+        // Allow Enter key to submit (but don't submit on Shift+Enter)
+        promptInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                generateVideo();
+            }
+        });
+        
+        // Generate video function
+        async function generateVideo() {
+            const prompt = promptInput.value.trim();
+            const size = document.getElementById('size').value;
+            const duration = document.getElementById('duration').value;
+            const style = document.getElementById('style').value;
+
+            if (!prompt) {
+                showError('Please enter a video description.');
+                return;
+            }
+
+            const button = document.querySelector('.btn-generate');
+            
+            // Reset UI state
+            button.disabled = true;
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+            videoPlayer.style.display = 'none';
+            videoPlaceholder.style.display = 'flex';
+            downloadBtn.style.display = 'none';
+            shareBtn.style.display = 'none';
+            
+            // Show loading state
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 5;
+                if (progress >= 90) {
+                    clearInterval(interval);
+                }
+                progressBar.style.width = `${progress}%`;
+            }, 500);
+            
+            statusText.textContent = "Initializing video generation...";
+            
+            try {
+                // Simulate progress for demo (remove in production)
+                await simulateProgress();
+                
+                // Using GET; switch to POST if API requires it
+                const encodedPrompt = encodeURIComponent(prompt);
+                const apiUrl = `https://api.yabes-desu.workers.dev/ai/tool/txt2video?prompt=${encodedPrompt}&size=${size}&duration=${duration}&style=${style}`;
+
+                statusText.textContent = "Connecting to AI service...";
+                
+                const response = await fetch(apiUrl);
+                if (!response.ok) {
+                    throw new Error(`API request failed: ${response.status} ${response.statusText}`);
+                }
+
+                statusText.textContent = "Processing video...";
+                
+                const data = await response.json();
+                
+                // Assuming the API returns JSON with a 'videoUrl' field
+                const videoUrl = data.videoUrl || data.url;
+                if (!videoUrl) {
+                    throw new Error('No video URL in response. Please check the API documentation.');
+                }
+
+                // Complete progress bar
+                progressBar.style.width = '100%';
+                statusText.textContent = "Video generated successfully!";
+                
+                // Show video
+                videoPlayer.src = videoUrl;
+                videoPlayer.style.display = 'block';
+                videoPlaceholder.style.display = 'none';
+                videoSection.style.display = 'block';
+                downloadBtn.style.display = 'block';
+                shareBtn.style.display = 'block';
+                
+                // Add to history
+                addToHistory(prompt, videoUrl);
+                
+                // Show success message
+                showSuccess('Video generated successfully! You can now play or download it.');
+                
+            } catch (err) {
+                console.error(err);
+                showError(`Error: ${err.message}. Please try again or check the console for details.`);
+                statusText.textContent = "Generation failed";
+                progressBar.style.width = '0%';
+            } finally {
+                clearInterval(interval);
+                button.disabled = false;
+            }
+        }
+        
+        // Simulate progress for demo purposes
+        async function simulateProgress() {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    resolve();
+                }, 3000);
+            });
+        }
+        
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+        }
+        
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+        }
+        
+        function downloadVideo() {
+            const videoUrl = videoPlayer.src;
+            if (!videoUrl) return;
+            
+            const a = document.createElement('a');
+            a.href = videoUrl;
+            a.download = 'ai-generated-video.mp4';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+        
+        function shareVideo() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'AI Generated Video',
+                    text: 'Check out this video I generated with AI!',
+                    url: window.location.href
+                })
+                .catch(err => {
+                    alert('Sharing failed. You can copy the URL to share manually.');
+                });
+            } else {
+                alert('Web Share API not supported in your browser. You can copy the URL to share manually.');
+            }
+        }
+        
+        function addToHistory(prompt, videoUrl) {
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            historyItem.innerHTML = `
+                <p><strong>Prompt:</strong> ${prompt.substring(0, 80)}${prompt.length > 80 ? '...' : ''}</p>
+                <small>${new Date().toLocaleString()}</small>
+            `;
+            
+            historyItem.addEventListener('click', () => {
+                videoPlayer.src = videoUrl;
+                videoPlayer.style.display = 'block';
+                videoPlaceholder.style.display = 'none';
+                videoSection.scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            if (historyList.querySelector('p')) {
+                historyList.innerHTML = '';
+            }
+            
+            historyList.prepend(historyItem);
+        }
+        
+        // Initialize examples section as expanded on page load
+        window.addEventListener('load', function() {
+            examplesContent.classList.add('expanded');
+            examplesChevron.classList.remove('fa-chevron-down');
+            examplesChevron.classList.add('fa-chevron-up');
+        });
+    </script>
+</body>
+</html>
